@@ -34,3 +34,17 @@ main = do
         get "/tasks" $ do
             currentTasks <- liftIO (readIORef ref)
             json currentTasks
+        
+        post "/tasks" $ do
+            -- Read the task from JSON body
+            newTask <- jsonData
+
+            -- Add the new task to the box
+            liftIO (modifyIORef' ref (addTask (priority newTask) (description newTask)))
+            
+            -- Save the tasks in the file
+            currentTasks <- liftIO (readIORef ref)
+            liftIO (saveTasks currentTasks)
+
+            -- Output message
+            text "Task Added!"
