@@ -1,20 +1,30 @@
+{-# LANGUAGE DeriveGeneric #-}
+
 -- The pure core of the app: the task types and every function that
 -- transforms tasks, with no input/output anywhere.
 module Tasks where
 
 import Data.List (sortOn)
 import Data.Ord (Down(..))
+import GHC.Generics (Generic)
+import Data.Aeson (ToJSON, FromJSON)
 
 -- The priority data type
 data Priority = Low | Normal | High
-    deriving (Show, Read, Eq, Ord)
+    deriving (Show, Read, Eq, Ord, Generic)
 
 -- A single to-do item: what it says, and whether it's finished.
 data Task = Task {
     description :: String,
     done :: Bool,
     priority :: Priority
-} deriving(Show, Read)  -- Show: Task -> text, Read: text -> Task (used for saving/loading)
+} deriving(Show, Read, Generic)  -- Show: Task -> text, Read: text -> Task (used for saving/loading)
+
+-- These types can become and can be read from JSON
+instance ToJSON Priority
+instance ToJSON Task
+instance FromJSON Priority
+instance FromJSON Task
 
 -- One task as a display line, e.g. "1. [x] buy milk"
 render :: Int -> Task -> String
